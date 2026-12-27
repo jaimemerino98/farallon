@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Farallón: la escuela sitiada</title>
+<meta name="claude:search" content="Juego 3D de supervivencia por rondas en una isla abierta con una escuela de magia y un faro. Se juega en el móvil en horizontal: joystick, botón de hechizo con apuntado automático y tres hechizos especiales. Se ganan puntos para abrir zonas, comprar mejoras y encender el faro. Se juega en solitario o entre 2 y 4 amigos, cada uno con su móvil. Atardecer realista, lista de misiones y mapa grande, tipo modo zombies.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b1b3d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--plum:#2b1b3d;--coral:#ff7d5c;--cream:#fff1dc;--yel:#ffcf3f;--mint:#7dffd6;
+--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
+--t:var(--st);--r:var(--sr);--b:var(--sb);--l:var(--sl)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--plum);color:var(--cream);font:700 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;touch-action:none}
+/* móvil en vertical: el juego se gira solo */
+#stage.rot{transform:rotate(90deg) translateY(-100%);--l:var(--st);--r:var(--sb);--t:var(--sr);--b:var(--sl)}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+h1,h2,.num{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:800;margin:0;line-height:1}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 3px #1a0d28}
+#hud button{pointer-events:auto}
+#tl{position:absolute;left:calc(var(--l) + 12px);top:calc(var(--t) + 10px);display:flex;gap:10px;align-items:flex-start}
+#map{width:92px;height:92px;border-radius:50%;border:3px solid var(--cream);background:#24485a}
+#round{font-size:54px;color:var(--coral);-webkit-text-stroke:1px var(--plum)}
+#hp{width:150px;height:14px;border-radius:7px;background:#1a0d28cc;border:2px solid var(--cream);overflow:hidden;margin-top:4px}
+#hp i{display:block;height:100%;width:100%;background:var(--coral);transform-origin:0 0}
+#left{font-size:14px;margin-top:3px}
+#equipo{margin-top:5px;font-size:14px}
+#equipo div{display:flex;align-items:center;gap:6px;line-height:1.25}
+#equipo span{width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#equipo i{display:block;width:62px;height:7px;border-radius:4px;background:#1a0d28cc;overflow:hidden}#equipo i i{height:100%}
+#equipo .mal span{color:#ff8aa3}
+#ayuda{position:absolute;left:50%;bottom:calc(var(--b) + 78px);transform:translateX(-50%);display:none;background:#e0263f;padding:6px 18px;border-radius:20px;font-size:17px;text-shadow:none;white-space:nowrap}
+#red{position:absolute;left:50%;top:calc(var(--t) + 62px);transform:translateX(-50%);color:#ffb0a0;text-align:center;font-size:15px}
+#amigos label{display:block;font-size:15px}
+input{display:block;width:100%;max-width:300px;height:48px;margin:4px 0 12px;padding:0 16px;border-radius:14px;border:2px solid var(--cream);background:#1a0d28;color:var(--cream);font:700 18px "Alegreya Sans",sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto}
+#sala{background:#1d1329ee}#sala>div{width:100%;display:flex;gap:28px;justify-content:space-between;align-items:center}
+#sala .iz{flex:1;max-width:440px}#sala h1{font-size:clamp(38px,11vh,60px);margin-bottom:8px}#sala .go{min-height:48px;font-size:18px;padding:4px 22px}
+#gente{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:5px}#gente li{border-left:8px solid;border-radius:8px;background:#fff1dc18;padding:5px 12px;font-size:16px}
+#red2{color:#ffb0a0;min-height:0}#qr svg{display:block;height:min(62vh,300px);width:auto;border-radius:14px}
+#stage.rot #qr svg{height:min(62vw,300px)}
+#sala.inv #qr,#sala.inv #comp{display:none}
+#mapb{flex:none;height:92px;border-radius:50%}
+#obj{font-size:14px;color:var(--yel);max-width:165px;line-height:1.15}
+#vin{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 55%,#0b071280 100%)}
+#pau>div{width:100%;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:26px;height:100%}
+#pau{background:#1d1329e8;overflow:hidden}
+#pau h1{font-size:clamp(38px,12vh,60px);margin-bottom:8px}
+#pau .go{width:100%;margin:0 0 8px;min-height:46px;font-size:18px}
+#pau .ay{font-size:14px;margin:4px 0 0}
+#pau>div>div{overflow:auto;touch-action:pan-y;max-height:100%}
+.mis{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mis li{display:flex;gap:10px;padding:8px 12px;border-radius:12px;background:#fff1dc14;font-size:15px}
+.mis li.ahora{background:var(--yel);color:var(--plum)}
+.mis li.ok{opacity:.6}.mis b{font-size:17px;font-weight:800;line-height:1.2}
+.mis p{font-size:15px;margin:2px 0 0;line-height:1.25}.mis small{display:block;font-size:14px;font-weight:800}
+.mis .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:800;font-size:14px}
+.mis .ok .n{background:var(--mint)}
+.scr h3{font-size:19px;margin:0 0 8px;font-weight:800}
+#mapa{background:#12283a;padding-block:12px;overflow:hidden}
+#mapa>div{width:100%;height:100%;display:flex;gap:18px;justify-content:center}
+#mg{flex:none;cursor:pointer;align-self:center}
+#mapa .lat{flex:1;max-width:330px;overflow:auto;touch-action:pan-y}
+#mapa .mis li{padding:4px 10px}#mapa .mis b{font-size:15px}
+.ley{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;margin:8px 0}
+.ley i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+#tr{position:absolute;right:calc(var(--r) + 12px);top:calc(var(--t) + 10px);display:flex;gap:8px;align-items:center}
+#pts{font-size:38px;color:var(--yel);margin-right:6px}
+.sq{width:44px;height:44px;border-radius:12px;background:#2b1b3dcc;border:2px solid #fff1dc88;display:grid;place-items:center}
+.sq svg{width:22px;height:22px}
+#buffs{position:absolute;right:calc(var(--r) + 14px);top:calc(var(--t) + 60px);text-align:right;font-size:15px;color:var(--mint)}
+#boss{position:absolute;left:50%;top:calc(var(--t) + 12px);transform:translateX(-50%);width:32%;text-align:center;font-size:15px;display:none}
+#boss div{height:12px;border-radius:6px;border:2px solid var(--cream);background:#1a0d28cc;overflow:hidden}
+#boss i{display:block;height:100%;background:#e8437d;transform-origin:0 0}
+#toast{position:absolute;left:50%;top:calc(var(--t) + 100px);transform:translateX(-50%);text-align:center;width:min(38%,460px);opacity:0;transition:opacity .3s;font-size:16px}
+#toast b{display:block;font:800 34px/1 "Grenze Gotisch",serif;color:var(--cream)}
+#use{position:absolute;left:50%;bottom:calc(var(--b) + 16px);transform:translateX(-50%);min-height:52px;padding:6px 22px;border-radius:26px;background:var(--cream);color:var(--plum);text-shadow:none;font-size:17px;line-height:1.15;display:none;max-width:38%}
+#use.no{background:#6d5a78;color:var(--cream)}
+#use small{display:block;font-size:14px;font-weight:700}
+#joy{position:absolute;width:116px;height:116px;border-radius:50%;border:3px solid #fff1dc88;background:#2b1b3d55;left:calc(var(--l) + 34px);bottom:calc(var(--b) + 26px)}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--cream);opacity:.9}
+#cast,.sp{position:absolute;border-radius:50%;display:grid;place-items:center;border:3px solid var(--cream)}
+#cast{width:104px;height:104px;right:calc(var(--r) + 26px);bottom:calc(var(--b) + 20px);background:var(--yel);color:var(--plum)}
+#cast svg{width:54px;height:54px}#cast.on{transform:scale(.93);background:#fff}
+.sp{width:62px;height:62px;overflow:hidden;color:#fff}
+.sp svg{width:32px;height:32px;position:relative}
+.sp i{position:absolute;inset:0;background:#1a0d28cc;transform-origin:0 100%;transform:scaleY(0)}
+.sp.lock{filter:grayscale(1);opacity:.4}
+#s0{background:#2f9fd6;right:calc(var(--r) + 142px);bottom:calc(var(--b) + 14px)}
+#s1{background:#e4572e;right:calc(var(--r) + 126px);bottom:calc(var(--b) + 88px)}
+#s2{background:#8b55e0;right:calc(var(--r) + 56px);bottom:calc(var(--b) + 134px)}
+#wname{position:absolute;right:calc(var(--r) + 26px);bottom:calc(var(--b) + 2px);width:104px;text-align:center;font-size:13px;white-space:nowrap}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 40px #d3134f}
+.pop{position:absolute;left:0;top:0;color:var(--yel);font-size:18px;opacity:0;will-change:transform}
+.scr{position:absolute;inset:0;display:none;padding:calc(var(--t) + 16px) calc(var(--r) + 28px) calc(var(--b) + 16px) calc(var(--l) + 28px);background:linear-gradient(90deg,#2b1b3df5 0 38%,#2b1b3d00 72%);align-items:center;overflow:auto;touch-action:pan-y}
+.scr.on{display:flex}
+.scr>div{width:min(430px,56%)}
+.scr h1{font-size:clamp(44px,13vh,84px);color:var(--cream)}
+.scr h2{font-size:clamp(20px,5.5vh,30px);color:var(--coral);font-weight:600;margin-bottom:10px}
+.scr p{margin:0 0 10px;font-weight:500;font-size:16px}
+.go{background:var(--coral);color:var(--plum);font-size:22px;font-weight:800;min-height:54px;padding:4px 34px;border-radius:27px;margin:4px 10px 4px 0}
+.go.alt{background:var(--cream);font-size:17px;padding:4px 22px}
+#keys{font-size:14px;opacity:.85}
+@media(hover:none){#keys{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="c"></canvas>
+<div id="vin"></div>
+<div id="hurt"></div>
+<div id="hud" style="visibility:hidden">
+  <div id="tl"><button id="mapb" aria-label="Abrir el mapa"><canvas id="map" width="184" height="184"></canvas></button>
+    <div><div id="round" class="num">1</div><div id="hp"><i></i></div><div id="left"></div><div id="obj"></div><div id="equipo"></div></div></div>
+  <div id="tr"><span id="pts" class="num">0</span>
+    <button class="sq" id="snd" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M17 8q3 4 0 8"/></svg></button>
+    <button class="sq" id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <div id="buffs"></div>
+  <div id="boss"><span></span><div><i></i></div></div>
+  <div id="toast"><b></b><span></span></div>
+  <div id="joy"><i></i></div>
+  <div id="ayuda"></div><div id="red" role="status"></div>
+  <button id="use"></button>
+  <button class="sp" id="s0" aria-label="Escarcha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/></svg><i></i></button>
+  <button class="sp" id="s1" aria-label="Ascua"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2c1 5 6 7 6 13a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 3 1-3 0-6 2-9z"/></svg><i></i></button>
+  <button class="sp" id="s2" aria-label="Trueno"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2 4 14h7l-2 8 11-13h-7z"/></svg><i></i></button>
+  <button id="cast" aria-label="Lanzar hechizo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.6L22 11l-7.600 2.400L12 21l-2.400-7.600L2 11l7.600-2.400z"/></svg></button>
+  <div id="wname">Chispa</div>
+</div>
+<div class="scr on" id="menu"><div><h1>Farallón</h1><h2>La escuela sitiada</h2>
+  <p>Los ahogados han subido del mar a por la escuela de fareros. Aguanta las rondas, abre la isla y reúne las tres lentes para encender el gran faro.</p>
+  <button class="go" id="play">Jugar solo</button><button class="go alt" id="amigo">Con amigos</button>
+  <p id="rec"></p>
+  <p id="keys">En ordenador: WASD para moverte, arrastra para mirar, espacio para lanzar, 1 2 3 hechizos, E para usar, M para el mapa.</p></div></div>
+<div class="scr" id="amigos"><div><h1 id="at">Con amigos</h1><p id="ap">De 2 a 4 jugadores, cada uno con su móvil. El tuyo lleva la partida, así que mantenlo abierto.</p>
+  <label for="nom">Tu nombre</label><input id="nom" maxlength="12" autocomplete="given-name" placeholder="Como te conocen">
+  <button class="go" id="crear">Crear sala</button><button class="go alt" id="volver">Volver</button>
+  <p id="nored" style="display:none">Aquí no hay conexión entre móviles. Para jugar juntos, abre el juego desde su página de GitHub.</p></div></div>
+<div class="scr" id="sala"><div><div class="iz"><h1>La sala</h1><ul id="gente"></ul><p id="estado"></p><p id="red2" role="status"></p>
+  <button class="go" id="ini">Empezar</button><button class="go alt" id="comp">Enviar enlace</button><button class="go alt" id="salir2">Salir</button></div><div id="qr"></div></div></div>
+<div class="scr" id="pau"><div>
+  <div><h1>Pausa</h1><button class="go" id="cont">Seguir</button><button class="go alt" id="verm">Ver mapa</button><button class="go alt" id="again2">Empezar de nuevo</button><button class="go alt" id="salir">Salir de la sala</button>
+    <p class="ay" id="avp">Tus amigos siguen jugando mientras miras esto.</p>
+    <p class="ay">Pulgar izquierdo: moverte. Botón amarillo: mantén pulsado, apunta solo. Desliza por la derecha: mirar.</p></div>
+  <div><h3>Misiones: reúne las 3 lentes y enciende el faro</h3><ol class="mis" id="mis"></ol></div></div></div>
+<div class="scr" id="mapa"><div><canvas id="mg"></canvas>
+  <div class="lat"><button class="go" id="cierra">Cerrar mapa</button>
+    <div class="ley"><span><i style="background:#ffcf3f"></i>Tu misión</span><span><i style="background:#7dffd6"></i>Puerta y precio</span><span><i style="background:#fff3b0"></i>Lente</span><span><i style="background:#ff6f8f"></i>Mejoras</span><span><i style="background:#e0263f"></i>Ahogados</span></div>
+    <ol class="mis" id="mis2"></ol></div></div></div>
+<div class="scr" id="over"><div><h1 id="ot">Ronda 1</h1><h2>La marea te ha llevado</h2><p id="os"></p>
+  <button class="go" id="again">Otra partida</button><p id="espera">Quien creó la sala puede empezar otra partida.</p></div></div>
+</div>
+<script src="three.min.js"></script>
+<script src="red.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
