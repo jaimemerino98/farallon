@@ -24,6 +24,10 @@ De 2 a 4 jugadores, cada uno con su móvil y contra los malos.
 - Si alguien cae, quédate a su lado 3 segundos para levantarle. Si no llegáis, vuelve en la próxima ronda. La partida acaba cuando caéis todos.
 - Pasa el enlace solo a quien vaya a jugar.
 
+### Todos contra todos
+
+En la sala, quien la crea elige **Contra los ahogados** o **Todos contra todos**. En este modo no hay enemigos: gana quien llegue a 15 bajas o lleve más a los 8 minutos. Cada partida toca en un lugar de la isla, dentro de un círculo; fuera pierdes vida. Se ajusta en `DUELO`, al principio de `juego.js`.
+
 ## Controles
 
 | Acción | Móvil | Ordenador |
@@ -43,6 +47,10 @@ De 2 a 4 jugadores, cada uno con su móvil y contra los malos.
 - **Invernadero** (abrir 750): Té de liebre, más velocidad (1000).
 - **Biblioteca** (abrir 1250): Trueno (1500).
 - **Observatorio** (abrir 2000): Yunque astral, más daño (desde 2000), y Sirope de eco, hechizos más rápidos (1500).
+- **Mina de ámbar:** Coraza, un tercio menos de daño (2000). **Molino:** Miel de brezo, curación rápida (1200). **Fuerte:** otro Cofre errante (950).
+- **Internado, pueblo, mina, fuerte, granja y galeón** tienen habitaciones: entra por las puertas y el tejado se aparta.
+- **12 arcones** repartidos por la isla dan puntos y hechizos.
+- **Arcos de marea:** viaje rápido entre patio, pueblo, fuerte, molino e internado.
 - **Objetivo:** hay una lente en cada recinto sellado. Con las tres, enciende el gran faro.
 - Cada 5 rondas sale el Rector Ahogado. Cuando veas el círculo rojo, sal de él.
 

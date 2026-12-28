@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Farallón: la escuela sitiada</title>
-<meta name="claude:search" content="Juego 3D de supervivencia por rondas en una isla abierta con una escuela de magia y un faro. Se juega en el móvil en horizontal: joystick, botón de hechizo con apuntado automático y tres hechizos especiales. Se ganan puntos para abrir zonas, comprar mejoras y encender el faro. Se juega en solitario o entre 2 y 4 amigos, cada uno con su móvil. Atardecer realista, lista de misiones y mapa grande, tipo modo zombies.">
+<meta name="claude:search" content="Juego 3D de supervivencia por rondas en una isla abierta con una escuela de magia y un faro. Se juega en el móvil en horizontal: joystick, botón de hechizo con apuntado automático y tres hechizos especiales. Se ganan puntos para abrir zonas, comprar mejoras y encender el faro. Isla grande con pueblo, mina, fuerte, laberinto e internado con habitaciones. Se juega en solitario o entre 2 y 4 amigos, juntos o todos contra todos. Atardecer realista, lista de misiones y mapa grande, tipo modo zombies.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -43,6 +43,10 @@ input{display:block;width:100%;max-width:300px;height:48px;margin:4px 0 12px;pad
 #sala{background:#1d1329ee}#sala>div{width:100%;display:flex;gap:28px;justify-content:space-between;align-items:center}
 #sala .iz{flex:1;max-width:440px}#sala h1{font-size:clamp(38px,11vh,60px);margin-bottom:8px}#sala .go{min-height:48px;font-size:18px;padding:4px 22px}
 #gente{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:5px}#gente li{border-left:8px solid;border-radius:8px;background:#fff1dc18;padding:5px 12px;font-size:16px}
+#modos{display:flex;gap:6px;margin:0 0 8px}#modos button{flex:1;min-height:44px;border-radius:12px;border:2px solid #fff1dc66;font-weight:800;font-size:15px;padding:2px 8px}
+#modos .si{background:var(--yel);color:var(--plum);border-color:var(--yel)}#mt{color:var(--yel);margin:0 0 4px}
+#sala p{margin-bottom:6px}
+#feed{position:absolute;right:calc(var(--r) + 14px);top:calc(var(--t) + 84px);font-size:15px;color:var(--yel);text-align:right;max-width:230px}
 #red2{color:#ffb0a0;min-height:0}#qr svg{display:block;height:min(62vh,300px);width:auto;border-radius:14px}
 #stage.rot #qr svg{height:min(62vw,300px)}
 #sala.inv #qr,#sala.inv #comp{display:none}
@@ -122,7 +126,7 @@ input{display:block;width:100%;max-width:300px;height:48px;margin:4px 0 12px;pad
   <div id="tr"><span id="pts" class="num">0</span>
     <button class="sq" id="snd" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndw" d="M17 8q3 4 0 8"/></svg></button>
     <button class="sq" id="pause" aria-label="Pausa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
-  <div id="buffs"></div>
+  <div id="buffs"></div><div id="feed" role="status"></div>
   <div id="boss"><span></span><div><i></i></div></div>
   <div id="toast"><b></b><span></span></div>
   <div id="joy"><i></i></div>
@@ -143,18 +147,18 @@ input{display:block;width:100%;max-width:300px;height:48px;margin:4px 0 12px;pad
   <label for="nom">Tu nombre</label><input id="nom" maxlength="12" autocomplete="given-name" placeholder="Como te conocen">
   <button class="go" id="crear">Crear sala</button><button class="go alt" id="volver">Volver</button>
   <p id="nored" style="display:none">Aquí no hay conexión entre móviles. Para jugar juntos, abre el juego desde su página de GitHub.</p></div></div>
-<div class="scr" id="sala"><div><div class="iz"><h1>La sala</h1><ul id="gente"></ul><p id="estado"></p><p id="red2" role="status"></p>
+<div class="scr" id="sala"><div><div class="iz"><h1>La sala</h1><ul id="gente"></ul><div id="modos"><button id="mA">Contra los ahogados</button><button id="mB">Todos contra todos</button></div><p id="mt"></p><p id="estado"></p><p id="red2" role="status"></p>
   <button class="go" id="ini">Empezar</button><button class="go alt" id="comp">Enviar enlace</button><button class="go alt" id="salir2">Salir</button></div><div id="qr"></div></div></div>
 <div class="scr" id="pau"><div>
   <div><h1>Pausa</h1><button class="go" id="cont">Seguir</button><button class="go alt" id="verm">Ver mapa</button><button class="go alt" id="again2">Empezar de nuevo</button><button class="go alt" id="salir">Salir de la sala</button>
     <p class="ay" id="avp">Tus amigos siguen jugando mientras miras esto.</p>
     <p class="ay">Pulgar izquierdo: moverte. Botón amarillo: mantén pulsado, apunta solo. Desliza por la derecha: mirar.</p></div>
-  <div><h3>Misiones: reúne las 3 lentes y enciende el faro</h3><ol class="mis" id="mis"></ol></div></div></div>
+  <div><h3 id="mtit">Misiones</h3><ol class="mis" id="mis"></ol></div></div></div>
 <div class="scr" id="mapa"><div><canvas id="mg"></canvas>
   <div class="lat"><button class="go" id="cierra">Cerrar mapa</button>
-    <div class="ley"><span><i style="background:#ffcf3f"></i>Tu misión</span><span><i style="background:#7dffd6"></i>Puerta y precio</span><span><i style="background:#fff3b0"></i>Lente</span><span><i style="background:#ff6f8f"></i>Mejoras</span><span><i style="background:#e0263f"></i>Ahogados</span></div>
+    <div class="ley"><span><i style="background:#ffcf3f"></i>Tu misión</span><span><i style="background:#7dffd6"></i>Puerta y precio</span><span><i style="background:#fff3b0"></i>Lente</span><span><i style="background:#ff6f8f"></i>Mejoras</span><span><i style="background:#ffcf5a"></i>Arcones</span><span><i style="background:#e0263f"></i>Ahogados</span></div>
     <ol class="mis" id="mis2"></ol></div></div></div>
-<div class="scr" id="over"><div><h1 id="ot">Ronda 1</h1><h2>La marea te ha llevado</h2><p id="os"></p>
+<div class="scr" id="over"><div><h1 id="ot">Ronda 1</h1><h2 id="oh">La marea te ha llevado</h2><p id="os"></p>
   <button class="go" id="again">Otra partida</button><p id="espera">Quien creó la sala puede empezar otra partida.</p></div></div>
 </div>
 <script src="three.min.js"></script>
