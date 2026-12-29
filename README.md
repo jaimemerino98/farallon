@@ -12,7 +12,7 @@ No hay que compilar nada. En iPhone, abre la dirección en Safari y usa **Compar
 
 ## Jugar con amigos
 
-De 2 a 4 jugadores, cada uno con su móvil y contra los malos.
+De 2 a 5 jugadores, cada uno con su móvil y contra los malos.
 
 1. Abre la página de GitHub, toca **Con amigos**, pon tu nombre y **Crear sala**.
 2. Los demás escanean el QR o abren el enlace. Se puede entrar con la partida empezada.

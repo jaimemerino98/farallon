@@ -554,7 +554,7 @@ const son = {
 /* ---------- jugador: aprendiz de farero ---------- */
 const BLANCO = { alto: 1.3, r: .5 }; // un jugador, visto como objetivo
 const jug = { x: 0, y: 3, z: 9, rot: PI, estado: 0, anim: 0, t: BLANCO, r: .5, vida: 1 }; // estado: 0 en pie, 1 caído, 2 fuera hasta la próxima ronda
-const COLORES = [[0xc98a1c, 0x8f5f14, '#ffcf3f'], [0x1f6f86, 0x154a5a, '#59d3ff'], [0xa3352c, 0x6d211b, '#ff7d6b'], [0x5b7f35, 0x3b5522, '#a6e06a']];
+const COLORES = [[0xc98a1c, 0x8f5f14, '#ffcf3f'], [0x1f6f86, 0x154a5a, '#59d3ff'], [0xa3352c, 0x6d211b, '#ff7d6b'], [0x5b7f35, 0x3b5522, '#a6e06a'], [0x6d4796, 0x472d66, '#c79bff']];
 function viste(jug, color) {
   if (jug.g) { esc.remove(jug.g); } jug.g = new T.Group(); jug.color = color;
   const A = [COLORES[color][0], LISO, .42], B = [COLORES[color][1], LISO, .45], piel = [0xc99a7c, LISO, .6], CUERO = [0x4d321f, LISO, .55], TELA = [0x2c3a46, LISO, .95], g = jug.g;
@@ -574,7 +574,7 @@ function viste(jug, color) {
 viste(jug, 0);
 /* sombras redondas */
 const gSombra = new T.PlaneGeometry(2, 2).rotateX(-PI / 2), mSombra = new T.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 4, 32, 32, 32); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(.5, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })(), transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-const somb = new T.InstancedMesh(gSombra, mSombra, 80); somb.frustumCulled = false; esc.add(somb);
+const somb = new T.InstancedMesh(gSombra, mSombra, 90); somb.frustumCulled = false; esc.add(somb);
 
 /* ---------- enemigos ---------- */
 const PIELA = [0x6f7d6c, LISO, .45], ROPA = [0x2b3230, LISO, .6], ALGA = [0x3d4a1e, LISO, .35], HUESO = [0xb8ad98, ROCA, .7], COBRE = [0x9a6238, METAL, .42, 1], BRONCE = [0x5f6b52, METAL, .6, .8], OSC = [0x0a0c0c, LISO, .3];
@@ -753,7 +753,7 @@ function reinicia() {
   pega = []; jug.estado = 0; for (const o of otros.values()) Object.assign(o, { gan: 0, baj: 0, dn: 0, nrev: 0, rev: 0, estado: 0, mu: 0, fr: 0, por: '' });
   for (const p of puertas) abre(p, duelo); inunda(); for (const l of lentes) { l.cogida = false; l.g.visible = !duelo; } bruma.visible = false;
   if (duelo) { E.esp = [1, 1, 1]; E.pts = 0; } haz.visible = false; for (const o of ondas) o.t = 0;
-  Object.assign(jug, { x: [0, 3, -3, 6][jug.color], z: 9, rot: PI }); yaw = 0; incl = .36; campo();
+  Object.assign(jug, { x: [0, 3, -3, 6, -6][jug.color], z: 9, rot: PI }); yaw = 0; incl = .36; campo();
 }
 const gana = n => { E.pts += n * (E.buf.doble > 0 ? 2 : 1); };
 const poder = () => 1 + .7 * E.nivel;
@@ -949,7 +949,7 @@ function pintaMapa() {
    Cada móvil mueve a su jugador y lanza sus hechizos sin esperar a nadie. El anfitrión lleva enemigos, rondas,
    puertas, lentes y premios, y manda una foto de la isla unas 12 veces por segundo. Lo que no puede perderse
    (daño recibido, puntos por bajas, reanimaciones) viaja como contador acumulado dentro de esa foto. */
-const MAXJ = 4, TIPO = Object.keys(TIPOS), ARMA = Object.keys(ARMAS);
+const MAXJ = 5, TIPO = Object.keys(TIPOS), ARMA = Object.keys(ARMAS);
 let red = null, sala = null, partida = '', yo = '', nombre = '', nFoto = 0, uFoto = -1, uHost = 0, uPartida = '', vistos = null, nTic = 0, cierre = null, llena = false;
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem('farallon-' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('farallon-' + k, JSON.stringify(v)); } catch {} } };
 const num = (v, a, b) => Number.isFinite(v) ? clamp(v, a, b) : 0, limpio = s => String(s || '').trim().slice(0, 12) || 'Aprendiz', r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
@@ -998,7 +998,7 @@ function recibeH(d, de) {
   if (!d || typeof d !== 'object' || typeof de !== 'string') return; let o = otros.get(de);
   if (d.t === 'adios') { if (o) { o.dentro = false; pintaSala(); } return; }
   if (d.t === 'y') {
-    if (!o || !o.dentro) { const n = [...otros.values()].filter(q => q.dentro); if (n.length >= MAXJ - 1) return red.send({ t: 'lleno' }, de); if (!o) { for (const q of [...otros.values()]) if (!q.dentro && otros.size >= MAXJ - 1) quitaCompanero(q); o = companero(de, d.nm, [1, 2, 3].find(c => ![...otros.values()].some(q => q.color === c)) || 1); } o.dentro = true; if (activo()) aviso('', o.nombre + ' entra en la isla'); pintaSala(); }
+    if (!o || !o.dentro) { const n = [...otros.values()].filter(q => q.dentro); if (n.length >= MAXJ - 1) return red.send({ t: 'lleno' }, de); if (!o) { for (const q of [...otros.values()]) if (!q.dentro && otros.size >= MAXJ - 1) quitaCompanero(q); o = companero(de, d.nm, [1, 2, 3, 4].find(c => ![...otros.values()].some(q => q.color === c)) || 1); } o.dentro = true; if (activo()) aviso('', o.nombre + ' entra en la isla'); pintaSala(); }
     o.visto = performance.now(); if (limpio(d.nm) !== o.nombre) { o.nombre = limpio(d.nm); rotulo(o); pintaSala(); }
     if (d.p !== partida) return; // aún está en otra partida
     if (E.pvp && Array.isArray(d.mu)) { const m = num(d.mu[0], 0, 9999); if (m > o.mu && activo()) cuentaBaja(d.mu[1] === de ? '' : d.mu[1], de); o.mu = m; if (modo === 'fin') return; }
@@ -1045,7 +1045,7 @@ function recibeC(d) {
   for (const [id, k, x, z, t] of d.pm) { const p = premios.find(p => p.id === id); if (p) p.t = t; else if (PREMIOS[k]) suelta(x, z, k, id); } for (const p of [...premios]) if (!d.pm.some(q => q[0] === p.id)) { esc.remove(p.g); premios.splice(premios.indexOf(p), 1); }
   if (d.f) acaba();
 }
-function equipo(l) { if (!Array.isArray(l)) return; const v = new Set(); for (const j of l.slice(0, MAXJ)) { if (j[0] === yo) continue; v.add(j[0]); let o = otros.get(j[0]); if (!o) o = companero(j[0], j[1], num(j[2], 0, 3) | 0); if (j[3]) aplica(o, j[3]); o.baj = num(j[5], 0, 1e6); o.rev = num(j[8], 0, 1); } for (const o of [...otros.values()]) if (!v.has(o.id)) quitaCompanero(o); }
+function equipo(l) { if (!Array.isArray(l)) return; const v = new Set(); for (const j of l.slice(0, MAXJ)) { if (j[0] === yo) continue; v.add(j[0]); let o = otros.get(j[0]); if (!o) o = companero(j[0], j[1], num(j[2], 0, COLORES.length - 1) | 0); if (j[3]) aplica(o, j[3]); o.baj = num(j[5], 0, 1e6); o.rev = num(j[8], 0, 1); } for (const o of [...otros.values()]) if (!v.has(o.id)) quitaCompanero(o); }
 
 /* latido: el directo va a 12 por segundo; por el buzón, a 4 */
 function tic() {
@@ -1068,7 +1068,7 @@ function pintaSala() {
   if (!rol) return; const l = [...(rol === 'h' ? [[nombre + ' (tú, llevas la partida)', 0]] : [[nombre + ' (tú)', jug.color]]), ...[...otros.values()].filter(o => o.dentro).map(o => [o.nombre, o.color])];
   $('gente').replaceChildren(...l.map(([n, c]) => { const li = el('li', '', n); li.style.borderColor = COLORES[c][2]; return li; }));
   $('mA').classList.toggle('si', !duelo); $('mB').classList.toggle('si', duelo); $('modos').style.display = rol === 'h' ? '' : 'none'; $('mt').textContent = rol === 'c' && uHost ? (duelo ? 'Modo: todos contra todos' : 'Modo: juntos contra los ahogados') : '';
-  $('estado').textContent = llena ? 'La sala está llena: caben 4 jugadores.' : rol === 'c' ? (uHost ? 'Estás dentro. Empieza cuando pulse quien creó la sala.' : 'Conectando con la sala…') : l.length < 2 ? 'Que escaneen el QR con la cámara o abran el enlace.' : l.length < MAXJ ? 'Podéis empezar. Los que falten pueden entrar después.' : 'Estáis los cuatro.';
+  $('estado').textContent = llena ? 'La sala está llena: caben 5 jugadores.' : rol === 'c' ? (uHost ? 'Estás dentro. Empieza cuando pulse quien creó la sala.' : 'Conectando con la sala…') : l.length < 2 ? 'Que escaneen el QR con la cámara o abran el enlace.' : l.length < MAXJ ? 'Podéis empezar. Los que falten pueden entrar después.' : 'Estáis los cinco.';
 }
 function pintaEquipo() {
   const l = [...otros.values()].filter(o => o.dentro); pon('eq', E.pvp + l.map(o => o.nombre + Math.round(o.vida * 20) + o.estado + (E.pvp ? o.baj : '')).join(), () => $('equipo').replaceChildren(...l.map(o => { const d = el('div', o.estado ? 'mal' : ''), b = el('i'), k = el('i'); d.append(el('span', '', E.pvp ? o.baj + ' ' + o.nombre : o.nombre), b); b.append(k); k.style.cssText = `width:${o.estado ? 0 : o.vida * 100}%;background:${COLORES[o.color][2]}`; return d; })));
@@ -1167,7 +1167,7 @@ function dibuja(dt) {
   punta.position.set(jug.x + sin(jug.rot) * lerp(.62, 1.5, jug.giro || 0) + cos(jug.rot) * .34, jug.y + lerp(3, 2.45, jug.giro || 0), jug.z + cos(jug.rot) * lerp(.62, 1.5, jug.giro || 0) - sin(jug.rot) * .34); punta.material.color.set(ARMAS[E.arma].color); punta.scale.setScalar(E.lanza > 0 ? 2.1 : 1.2 + sin(tiempo * 4) * .15);
   luz.position.copy(punta.position); luz.intensity = E.lanza > 0 ? 14 : 6;
   // enemigos
-  let ns = 0; const sombra = (x, z, r) => { if (ns > 78) return; const a = atan2(-dirSol.x, -dirSol.z); somb.setMatrixAt(ns++, _m.compose(_p.set(x, H(x, z) + .06, z), _q.identity(), _s.set(r, 1, r))); const X = x + sin(a) * r * 1.5, Z = z + cos(a) * r * 1.5; somb.setMatrixAt(ns++, _m.compose(_p.set(X, max(H(X, Z), H(x, z)) + .07, Z), _q.setFromEuler(_e.set(0, a, 0)), _s.set(r * .85, 1, r * 2.1))); };
+  let ns = 0; const sombra = (x, z, r) => { if (ns > 88) return; const a = atan2(-dirSol.x, -dirSol.z); somb.setMatrixAt(ns++, _m.compose(_p.set(x, H(x, z) + .06, z), _q.identity(), _s.set(r, 1, r))); const X = x + sin(a) * r * 1.5, Z = z + cos(a) * r * 1.5; somb.setMatrixAt(ns++, _m.compose(_p.set(X, max(H(X, Z), H(x, z)) + .07, Z), _q.setFromEuler(_e.set(0, a, 0)), _s.set(r * .85, 1, r * 2.1))); };
   for (const j of vivos()) sombra(j.x, j.z, .75);
   for (const e of enemigos) {
     const f = e.fase, sw = sin(f) * .6, sube = e.nace > 0 ? -e.nace * (e.t.jefe ? 6 : 2.5) : 0; let y = e.y + sube;
